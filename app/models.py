@@ -17,14 +17,17 @@ class User(UserMixin, db.Model):
     email: so.Mapped[str] = so.mapped_column(sa.String(120), index=True, unique=True)
     password_hash: so.Mapped[Optional[str]] = so.mapped_column(sa.String(256))
     posts: so.WriteOnlyMapped['Post'] = so.relationship(back_populates='author')
+    about_me: so.Mapped[Optional[str]] = so.mapped_column(sa.String(140))
+    last_seen: so.Mapped[Optional[datetime]] = so.mapped_column(
+        default=lambda: datetime.now(timezone.utc))
 
     def set_password(self, pswd):
         self.password_hash = generate_password_hash(pswd)
 
     def check_password(self, pswd):
-        return  check_password_hash(self.password_hash, pswd)
+        return check_password_hash(self.password_hash, pswd)
 
-    def  __repr__(self):
+    def __repr__(self):
         return f'<User {self.username}>'
 
     def avatar(self, size):
